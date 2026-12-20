@@ -8,6 +8,137 @@ export interface HeaderIconProps {
 }
 
 /**
+ * Right-pointing chevron icon used in list option rows (Pages 12, 15, 19-22, 31-32, 36-38, 42-44).
+ */
+export function ChevronRightIcon({
+  size = 18,
+  color,
+}: HeaderIconProps): React.JSX.Element {
+  const { colors } = useTheme();
+  const strokeColor = color ?? colors.accent.primary;
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M9.5 6L15.5 12L9.5 18"
+        stroke={strokeColor}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+/**
+ * Gallery / photo library icon (Page 12).
+ */
+export function GalleryIcon({
+  size = 22,
+  color,
+}: HeaderIconProps): React.JSX.Element {
+  const { colors } = useTheme();
+  const strokeColor = color ?? colors.accent.primary;
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect
+        x={3.5}
+        y={4.5}
+        width={17}
+        height={15}
+        rx={2.5}
+        stroke={strokeColor}
+        strokeWidth={1.8}
+      />
+      <Circle cx={8.5} cy={9.5} r={1.4} fill={strokeColor} />
+      <Path
+        d="M4.5 17L9.5 12.2L13 15.5L15.8 12.8L19.5 17"
+        stroke={strokeColor}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+/**
+ * Camera icon (Page 12).
+ */
+export function CameraIcon({
+  size = 22,
+  color,
+}: HeaderIconProps): React.JSX.Element {
+  const { colors } = useTheme();
+  const strokeColor = color ?? colors.accent.primary;
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 8.5C4 7.4 4.9 6.5 6 6.5H8.2L9.6 4.5H14.4L15.8 6.5H18C19.1 6.5 20 7.4 20 8.5V17.5C20 18.6 19.1 19.5 18 19.5H6C4.9 19.5 4 18.6 4 17.5V8.5Z"
+        stroke={strokeColor}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Circle
+        cx={12}
+        cy={13}
+        r={3.2}
+        stroke={strokeColor}
+        strokeWidth={1.8}
+      />
+    </Svg>
+  );
+}
+
+/**
+ * Document / file attachment icon (Pages 12, 13, 40, 41).
+ */
+export function FileIcon({
+  size = 22,
+  color,
+}: HeaderIconProps): React.JSX.Element {
+  const { colors } = useTheme();
+  const strokeColor = color ?? colors.accent.primary;
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M7 3.5H14L18.5 8V19.5C18.5 20.05 18.05 20.5 17.5 20.5H7C6.45 20.5 6 20.05 6 19.5V4.5C6 3.95 6.45 3.5 7 3.5Z"
+        stroke={strokeColor}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M14 3.5V8H18.5"
+        stroke={strokeColor}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Line
+        x1={9}
+        y1={12.5}
+        x2={15.5}
+        y2={12.5}
+        stroke={strokeColor}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+      />
+      <Line
+        x1={9}
+        y1={16}
+        x2={14}
+        y2={16}
+        stroke={strokeColor}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+/**
  * Small downward chevron used in model selector pill (Pages 11, 13, 14, 18, 39-41).
  */
 export function ChevronDownIcon({

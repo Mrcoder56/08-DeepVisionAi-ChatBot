@@ -11,6 +11,7 @@ export const ROUTE_NAMES = {
   VOICE_RECAP: 'VoiceRecap',
   VOICE_UNAVAILABLE: 'VoiceUnavailable',
   TEXT_CHAT: 'TextChat',
+  ATTACHMENTS: 'Attachments',
 } as const;
 
 export type RouteName = (typeof ROUTE_NAMES)[keyof typeof ROUTE_NAMES];

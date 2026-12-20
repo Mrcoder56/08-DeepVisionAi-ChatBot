@@ -6,6 +6,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import App from '../src/App';
+import { AttachmentsScreen } from '../src/features/attachments';
 import { TextChatScreen } from '../src/features/chat';
 import { HomeScreen } from '../src/features/home';
 import { WelcomeScreen } from '../src/features/onboarding';
@@ -191,6 +192,23 @@ test('TextChatScreen renders Page 11 empty text chat state', async () => {
       <SafeAreaProvider>
         <ThemeProvider>
           <TextChatScreen />
+        </ThemeProvider>
+      </SafeAreaProvider>,
+    );
+  });
+  expect(tree?.toJSON()).toBeTruthy();
+  await ReactTestRenderer.act(() => {
+    tree?.unmount();
+  });
+});
+
+test('AttachmentsScreen renders Page 12 attachment options', async () => {
+  let tree: ReactTestRenderer.ReactTestRenderer | undefined;
+  await ReactTestRenderer.act(() => {
+    tree = ReactTestRenderer.create(
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <AttachmentsScreen />
         </ThemeProvider>
       </SafeAreaProvider>,
     );

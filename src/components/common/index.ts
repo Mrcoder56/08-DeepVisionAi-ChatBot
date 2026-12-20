@@ -2,8 +2,12 @@ export { EyeLogo, type EyeLogoProps, type EyeLogoSize } from './EyeLogo';
 export {
   ArrowUpIcon,
   BackChevronIcon,
+  CameraIcon,
   ChevronDownIcon,
+  ChevronRightIcon,
   CloseIcon,
+  FileIcon,
+  GalleryIcon,
   KeyboardIcon,
   MenuIcon,
   MicOffIcon,

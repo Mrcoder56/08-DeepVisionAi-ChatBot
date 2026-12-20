@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { AttachmentsScreen } from '../../features/attachments';
 import { TextChatScreen } from '../../features/chat';
 import { HomeScreen } from '../../features/home';
 import { LaunchScreen, WelcomeScreen } from '../../features/onboarding';
@@ -164,12 +165,27 @@ function TextChatRoute({
     navigation.navigate(ROUTE_NAMES.VOICE_CONVERSATION);
   }, [navigation]);
 
+  const handleOpenAttachments = useCallback(() => {
+    navigation.navigate(ROUTE_NAMES.ATTACHMENTS);
+  }, [navigation]);
+
   return (
     <TextChatScreen
       onBack={handleBack}
       onSwitchToVoice={handleSwitchToVoice}
+      onOpenAttachments={handleOpenAttachments}
     />
   );
+}
+
+function AttachmentsRoute({
+  navigation,
+}: RootStackScreenProps<typeof ROUTE_NAMES.ATTACHMENTS>): React.JSX.Element {
+  const handleBack = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
+
+  return <AttachmentsScreen onBack={handleBack} onClose={handleBack} />;
 }
 
 export function RootNavigator(): React.JSX.Element {
@@ -202,6 +218,10 @@ export function RootNavigator(): React.JSX.Element {
         component={VoiceUnavailableRoute}
       />
       <Stack.Screen name={ROUTE_NAMES.TEXT_CHAT} component={TextChatRoute} />
+      <Stack.Screen
+        name={ROUTE_NAMES.ATTACHMENTS}
+        component={AttachmentsRoute}
+      />
     </Stack.Navigator>
   );
 }
