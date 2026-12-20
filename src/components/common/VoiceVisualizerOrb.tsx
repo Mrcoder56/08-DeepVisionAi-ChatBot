@@ -17,6 +17,7 @@ import Svg, {
   RadialGradient,
   Stop,
 } from 'react-native-svg';
+import { ANIMATION_DURATION } from '../../constants';
 import { useTheme } from '../../theme';
 
 const VIEWBOX = 272;
@@ -95,7 +96,10 @@ function AnimatedWaveBar({
 
   useEffect(() => {
     if (!animated || amplitude <= 0) {
-      scaleY.value = 1;
+      scaleY.value = withTiming(1, {
+        duration: ANIMATION_DURATION.fast,
+        easing: Easing.out(Easing.cubic),
+      });
       return;
     }
 
@@ -256,8 +260,14 @@ export function VoiceVisualizerOrb({
 
   useEffect(() => {
     if (!animated || activityLevel === 'muted') {
-      rotation.value = 0;
-      glowScale.value = 1;
+      rotation.value = withTiming(0, {
+        duration: ANIMATION_DURATION.normal,
+        easing: Easing.out(Easing.cubic),
+      });
+      glowScale.value = withTiming(1, {
+        duration: ANIMATION_DURATION.fast,
+        easing: Easing.out(Easing.cubic),
+      });
       return;
     }
 

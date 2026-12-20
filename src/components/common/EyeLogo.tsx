@@ -20,6 +20,7 @@ import Svg, {
   RadialGradient,
   Stop,
 } from 'react-native-svg';
+import { ANIMATION_DURATION } from '../../constants';
 import type { VoiceAssistantState } from '../../types';
 
 const VIEWBOX_WIDTH = 160;
@@ -116,14 +117,14 @@ export function EyeLogo({
 
   useEffect(() => {
     if (!animated) {
-      blinkScaleY.value = 1;
-      pupilOffsetX.value = 0;
-      pupilOffsetY.value = 0;
-      glowPulse.value = 1;
+      blinkScaleY.value = withTiming(1, {
+        duration: ANIMATION_DURATION.fast,
+        easing: Easing.out(Easing.cubic),
+      });
       return;
     }
 
-    // Subtle natural blink in idle/listening states without altering static geometry
+    // Subtle natural blink without resetting when voice state changes
     blinkScaleY.value = withRepeat(
       withSequence(
         withDelay(
@@ -142,6 +143,15 @@ export function EyeLogo({
       -1,
       false,
     );
+  }, [animated, blinkScaleY]);
+
+  useEffect(() => {
+    if (!animated) {
+      pupilOffsetX.value = withTiming(0, { duration: ANIMATION_DURATION.fast });
+      pupilOffsetY.value = withTiming(0, { duration: ANIMATION_DURATION.fast });
+      glowPulse.value = withTiming(1, { duration: ANIMATION_DURATION.fast });
+      return;
+    }
 
     // Very gentle horizontal pupil micro-movement
     const driftRange = state === 'thinking' ? 2.2 : 1.0;
@@ -180,9 +190,21 @@ export function EyeLogo({
     );
 
     const pulseMin =
-      state === 'listening' || state === 'speaking' ? 0.72 : 0.86;
+      state === 'speaking'
+        ? 0.7
+        : state === 'listening'
+          ? 0.74
+          : state === 'thinking'
+            ? 0.78
+            : 0.88;
     const pulseDuration =
-      state === 'listening' || state === 'speaking' ? 1100 : 2200;
+      state === 'speaking'
+        ? 900
+        : state === 'listening'
+          ? 1100
+          : state === 'thinking'
+            ? 1400
+            : 2200;
 
     glowPulse.value = withRepeat(
       withSequence(
@@ -198,7 +220,7 @@ export function EyeLogo({
       -1,
       false,
     );
-  }, [animated, blinkScaleY, glowPulse, pupilOffsetX, pupilOffsetY, state]);
+  }, [animated, glowPulse, pupilOffsetX, pupilOffsetY, state]);
 
   const blinkStyle = useAnimatedStyle(() => ({
     transform: [{ scaleY: blinkScaleY.value }],

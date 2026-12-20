@@ -9,10 +9,17 @@ import {
 import { useTheme } from '../../theme';
 import {
   ArrowUpIcon,
+  CloseIcon,
+  FileIcon,
   MicrophoneIcon,
   PlusIcon,
   SearchIcon,
 } from '../common';
+
+export interface ChatAttachment {
+  name: string;
+  source: 'gallery' | 'camera' | 'files';
+}
 
 export interface ChatComposerProps {
   value: string;
@@ -21,6 +28,8 @@ export interface ChatComposerProps {
   onPressAttach: () => void;
   onPressSearch: () => void;
   onPressMic: () => void;
+  attachment?: ChatAttachment | null;
+  onRemoveAttachment?: () => void;
   searchActive?: boolean;
   placeholder?: string;
 }
@@ -35,6 +44,8 @@ export function ChatComposer({
   onPressAttach,
   onPressSearch,
   onPressMic,
+  attachment,
+  onRemoveAttachment,
   searchActive = false,
   placeholder = 'Ask anything',
 }: ChatComposerProps): React.JSX.Element {
@@ -49,6 +60,28 @@ export function ChatComposer({
           borderColor: colors.border.subtle,
         },
       ]}>
+      {attachment ? (
+        <View style={styles.attachmentRow} testID="composer-attachment-row">
+          <FileIcon size={17} color={colors.accent.primary} />
+          <Text
+            numberOfLines={1}
+            style={[styles.attachmentName, { color: colors.text.primary }]}>
+            {attachment.name}
+          </Text>
+          {onRemoveAttachment ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Remove attachment"
+              hitSlop={dimensions.hitSlop}
+              onPress={onRemoveAttachment}
+              style={styles.removeAttachmentBtn}
+              testID="composer-remove-attachment-btn">
+              <CloseIcon size={15} color={colors.text.secondary} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -141,6 +174,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingTop: 12,
     paddingBottom: 12,
+  },
+  attachmentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+    paddingHorizontal: 2,
+  },
+  attachmentName: {
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: '600',
+    marginLeft: 8,
+    flexShrink: 1,
+  },
+  removeAttachmentBtn: {
+    marginLeft: 8,
+    padding: 2,
   },
   input: {
     fontSize: 15.5,

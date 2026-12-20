@@ -1,1 +1,5 @@
-export { ChatComposer, type ChatComposerProps } from './ChatComposer';
+export {
+  ChatComposer,
+  type ChatAttachment,
+  type ChatComposerProps,
+} from './ChatComposer';
