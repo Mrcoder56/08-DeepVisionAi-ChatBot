@@ -1,10 +1,131 @@
 import React from 'react';
-import Svg, { Line, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 import { useTheme } from '../../theme';
 
 export interface HeaderIconProps {
   size?: number;
   color?: string;
+}
+
+/**
+ * Small downward chevron used in model selector pill (Pages 11, 13, 14, 18, 39-41).
+ */
+export function ChevronDownIcon({
+  size = 14,
+  color,
+}: HeaderIconProps): React.JSX.Element {
+  const { colors } = useTheme();
+  const strokeColor = color ?? colors.text.primary;
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M6.5 9.5L12 15L17.5 9.5"
+        stroke={strokeColor}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+/**
+ * Plus (+) icon used in the chat composer attachment button.
+ */
+export function PlusIcon({
+  size = 18,
+  color,
+}: HeaderIconProps): React.JSX.Element {
+  const { colors } = useTheme();
+  const strokeColor = color ?? colors.accent.primary;
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Line
+        x1={12}
+        y1={5}
+        x2={12}
+        y2={19}
+        stroke={strokeColor}
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+      <Line
+        x1={5}
+        y1={12}
+        x2={19}
+        y2={12}
+        stroke={strokeColor}
+        strokeWidth={2}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+/**
+ * Magnifying glass icon used in the composer Search toggle and History search bar.
+ */
+export function SearchIcon({
+  size = 16,
+  color,
+}: HeaderIconProps): React.JSX.Element {
+  const { colors } = useTheme();
+  const strokeColor = color ?? colors.accent.primary;
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle
+        cx={11}
+        cy={11}
+        r={6.5}
+        stroke={strokeColor}
+        strokeWidth={1.9}
+      />
+      <Line
+        x1={15.8}
+        y1={15.8}
+        x2={20}
+        y2={20}
+        stroke={strokeColor}
+        strokeWidth={1.9}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+/**
+ * Upward arrow icon used in the cyan Send button of the chat composer.
+ */
+export function ArrowUpIcon({
+  size = 18,
+  color,
+}: HeaderIconProps): React.JSX.Element {
+  const { colors } = useTheme();
+  const strokeColor = color ?? colors.text.inverse;
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Line
+        x1={12}
+        y1={18.5}
+        x2={12}
+        y2={5.5}
+        stroke={strokeColor}
+        strokeWidth={2.1}
+        strokeLinecap="round"
+      />
+      <Path
+        d="M6.5 11L12 5.5L17.5 11"
+        stroke={strokeColor}
+        strokeWidth={2.1}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
 }
 
 /**

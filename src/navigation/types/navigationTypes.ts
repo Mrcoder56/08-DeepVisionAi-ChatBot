@@ -9,6 +9,7 @@ export type RootStackParamList = {
   [ROUTE_NAMES.VOICE_CONVERSATION]: undefined;
   [ROUTE_NAMES.VOICE_RECAP]: undefined;
   [ROUTE_NAMES.VOICE_UNAVAILABLE]: undefined;
+  [ROUTE_NAMES.TEXT_CHAT]: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

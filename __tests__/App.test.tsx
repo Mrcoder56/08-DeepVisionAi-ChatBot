@@ -6,6 +6,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import App from '../src/App';
+import { TextChatScreen } from '../src/features/chat';
 import { HomeScreen } from '../src/features/home';
 import { WelcomeScreen } from '../src/features/onboarding';
 import {
@@ -173,6 +174,23 @@ test('VoiceUnavailableScreen renders Page 10 microphone off state', async () => 
       <SafeAreaProvider>
         <ThemeProvider>
           <VoiceUnavailableScreen />
+        </ThemeProvider>
+      </SafeAreaProvider>,
+    );
+  });
+  expect(tree?.toJSON()).toBeTruthy();
+  await ReactTestRenderer.act(() => {
+    tree?.unmount();
+  });
+});
+
+test('TextChatScreen renders Page 11 empty text chat state', async () => {
+  let tree: ReactTestRenderer.ReactTestRenderer | undefined;
+  await ReactTestRenderer.act(() => {
+    tree = ReactTestRenderer.create(
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <TextChatScreen />
         </ThemeProvider>
       </SafeAreaProvider>,
     );

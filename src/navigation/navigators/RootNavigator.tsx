@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { TextChatScreen } from '../../features/chat';
 import { HomeScreen } from '../../features/home';
 import { LaunchScreen, WelcomeScreen } from '../../features/onboarding';
 import {
@@ -43,7 +44,16 @@ function HomeRoute({
     navigation.navigate(ROUTE_NAMES.MICROPHONE_ACCESS);
   }, [navigation]);
 
-  return <HomeScreen onStartVoice={handleStartVoice} />;
+  const handleSwitchToText = useCallback(() => {
+    navigation.navigate(ROUTE_NAMES.TEXT_CHAT);
+  }, [navigation]);
+
+  return (
+    <HomeScreen
+      onStartVoice={handleStartVoice}
+      onSwitchToText={handleSwitchToText}
+    />
+  );
 }
 
 function MicrophoneAccessRoute({
@@ -77,6 +87,10 @@ function VoiceConversationRoute({
     navigation.goBack();
   }, [navigation]);
 
+  const handleSwitchToText = useCallback(() => {
+    navigation.replace(ROUTE_NAMES.TEXT_CHAT);
+  }, [navigation]);
+
   const handleEndSession = useCallback(() => {
     navigation.replace(ROUTE_NAMES.VOICE_RECAP);
   }, [navigation]);
@@ -85,6 +99,7 @@ function VoiceConversationRoute({
     <VoiceConversationScreen
       onBack={handleBack}
       onClose={handleBack}
+      onSwitchToText={handleSwitchToText}
       onEndSession={handleEndSession}
     />
   );
@@ -97,6 +112,10 @@ function VoiceRecapRoute({
     navigation.goBack();
   }, [navigation]);
 
+  const handleContinueInText = useCallback(() => {
+    navigation.replace(ROUTE_NAMES.TEXT_CHAT);
+  }, [navigation]);
+
   const handleNewVoice = useCallback(() => {
     navigation.replace(ROUTE_NAMES.VOICE_CONVERSATION);
   }, [navigation]);
@@ -104,6 +123,7 @@ function VoiceRecapRoute({
   return (
     <VoiceRecapScreen
       onBack={handleBack}
+      onContinueInText={handleContinueInText}
       onNewVoiceConversation={handleNewVoice}
     />
   );
@@ -120,10 +140,34 @@ function VoiceUnavailableRoute({
     navigation.replace(ROUTE_NAMES.MICROPHONE_ACCESS);
   }, [navigation]);
 
+  const handleContinueInText = useCallback(() => {
+    navigation.replace(ROUTE_NAMES.TEXT_CHAT);
+  }, [navigation]);
+
   return (
     <VoiceUnavailableScreen
       onBack={handleBack}
       onTryVoiceAgain={handleTryAgain}
+      onContinueInText={handleContinueInText}
+    />
+  );
+}
+
+function TextChatRoute({
+  navigation,
+}: RootStackScreenProps<typeof ROUTE_NAMES.TEXT_CHAT>): React.JSX.Element {
+  const handleBack = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
+
+  const handleSwitchToVoice = useCallback(() => {
+    navigation.navigate(ROUTE_NAMES.VOICE_CONVERSATION);
+  }, [navigation]);
+
+  return (
+    <TextChatScreen
+      onBack={handleBack}
+      onSwitchToVoice={handleSwitchToVoice}
     />
   );
 }
@@ -157,6 +201,7 @@ export function RootNavigator(): React.JSX.Element {
         name={ROUTE_NAMES.VOICE_UNAVAILABLE}
         component={VoiceUnavailableRoute}
       />
+      <Stack.Screen name={ROUTE_NAMES.TEXT_CHAT} component={TextChatRoute} />
     </Stack.Navigator>
   );
 }
