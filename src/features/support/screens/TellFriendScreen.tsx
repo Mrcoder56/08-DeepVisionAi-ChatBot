@@ -142,7 +142,7 @@ export function TellFriendScreen({
           <Text
             style={[
               typography.brandTitle,
-              { color: colors.text.primary, marginTop: vs(8) },
+              { color: colors.text.heading, marginTop: vs(8) },
             ]}>
             Share Deep Vision AI
           </Text>

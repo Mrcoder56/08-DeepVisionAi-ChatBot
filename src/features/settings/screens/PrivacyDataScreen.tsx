@@ -115,7 +115,7 @@ export function PrivacyDataScreen({
           <Text
             style={[
               typography.brandTitle,
-              { color: colors.text.primary, marginTop: vs(8) },
+              { color: colors.text.heading, marginTop: vs(8) },
             ]}>
             Your data
           </Text>

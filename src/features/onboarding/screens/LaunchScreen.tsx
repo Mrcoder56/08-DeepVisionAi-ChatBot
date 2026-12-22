@@ -107,7 +107,7 @@ export function LaunchScreen({
               typography.brandTitle,
               styles.title,
               {
-                color: colors.text.primary,
+                color: colors.text.heading,
                 marginTop: vs(16),
               },
             ]}>

@@ -273,7 +273,7 @@ export function VoiceConversationScreen({
                 : typography.heroTitle,
               styles.headline,
               {
-                color: colors.text.primary,
+                color: colors.text.heading,
                 marginTop: vs(26),
               },
             ]}>

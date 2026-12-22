@@ -151,7 +151,7 @@ export function VoiceRecapScreen({
             style={[
               typography.brandTitle,
               {
-                color: colors.text.primary,
+                color: colors.text.heading,
                 marginTop: vs(8),
               },
             ]}>

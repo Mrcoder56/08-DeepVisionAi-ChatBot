@@ -209,7 +209,7 @@ export function SettingsScreen({
           <Text
             style={[
               typography.brandTitle,
-              { color: colors.text.primary, marginTop: vs(6) },
+              { color: colors.text.heading, marginTop: vs(6) },
             ]}>
             Settings
           </Text>

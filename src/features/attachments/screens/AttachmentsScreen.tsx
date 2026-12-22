@@ -148,7 +148,7 @@ export function AttachmentsScreen({
           <Text
             style={[
               typography.brandTitle,
-              { color: colors.text.primary, marginTop: vs(8) },
+              { color: colors.text.heading, marginTop: vs(8) },
             ]}>
             Add to your chat
           </Text>

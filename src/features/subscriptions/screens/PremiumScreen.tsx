@@ -168,7 +168,7 @@ export function PremiumScreen({
               style={[
                 typography.brandTitle,
                 styles.headline,
-                { color: colors.text.primary, marginTop: vs(6) },
+                { color: colors.text.heading, marginTop: vs(6) },
               ]}>
               Get Pro access
             </Text>

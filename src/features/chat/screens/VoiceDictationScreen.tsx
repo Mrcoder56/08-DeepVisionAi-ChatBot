@@ -165,7 +165,7 @@ export function VoiceDictationScreen({
               typography.screenTitle,
               styles.headline,
               {
-                color: colors.text.primary,
+                color: colors.text.heading,
                 marginTop: vs(22),
               },
             ]}>

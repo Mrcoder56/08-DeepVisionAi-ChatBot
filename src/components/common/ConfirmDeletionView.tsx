@@ -162,7 +162,7 @@ export function ConfirmDeletionView({
             style={[
               typography.heroTitle,
               styles.headline,
-              { color: colors.text.primary, marginTop: vs(12) },
+              { color: colors.text.heading, marginTop: vs(12) },
             ]}>
             {headline}
           </Text>

@@ -187,7 +187,7 @@ export function FreeMessagesScreen({
             style={[
               isLimitReached ? typography.heroTitle : typography.screenTitle,
               styles.headline,
-              { color: colors.text.primary, marginTop: vs(12) },
+              { color: colors.text.heading, marginTop: vs(12) },
             ]}>
             {isLimitReached ? 'Out of free\nmessages' : '10 free messages'}
           </Text>

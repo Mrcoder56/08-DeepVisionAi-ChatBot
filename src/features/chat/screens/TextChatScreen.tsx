@@ -536,7 +536,7 @@ export function TextChatScreen({
                   style={[
                     typography.brandTitle,
                     styles.headline,
-                    { color: colors.text.primary, marginTop: vs(10) },
+                    { color: colors.text.heading, marginTop: vs(10) },
                   ]}>
                   {dictatedReady && !attachment
                     ? 'Your words, ready.'

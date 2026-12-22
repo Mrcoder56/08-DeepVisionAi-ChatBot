@@ -150,7 +150,7 @@ export function SignInScreen({
             style={[
               typography.heroTitle,
               styles.headline,
-              { color: colors.text.primary, marginTop: vs(10) },
+              { color: colors.text.heading, marginTop: vs(10) },
             ]}>
             Save your chats
           </Text>

@@ -91,7 +91,7 @@ export function WelcomeScreen({
               typography.heroTitle,
               styles.headline,
               {
-                color: colors.text.primary,
+                color: colors.text.heading,
                 marginTop: vs(24),
               },
             ]}>

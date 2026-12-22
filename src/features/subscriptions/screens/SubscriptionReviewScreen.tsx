@@ -155,7 +155,7 @@ export function SubscriptionReviewScreen({
             style={[
               typography.screenTitle,
               styles.headline,
-              { color: colors.text.primary, marginTop: vs(12) },
+              { color: colors.text.heading, marginTop: vs(12) },
             ]}>
             Review your plan
           </Text>
