@@ -241,7 +241,7 @@ export function HistoryScreen({
                   value={query}
                   onChangeText={setQuery}
                   placeholder="Search chats"
-                  placeholderTextColor="#8E9FB4"
+                  placeholderTextColor={colors.text.muted}
                   style={[styles.searchInput, { color: colors.text.primary }]}
                   testID="history-search-input"
                 />

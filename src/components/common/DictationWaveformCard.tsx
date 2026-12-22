@@ -116,8 +116,9 @@ export function DictationWaveformCard({
   const barGap = ms(4.8, 0.35);
 
   const isConverting = variant === 'converting';
-  const centerColor = isConverting ? '#B9AEFF' : colors.orb.waveCenter;
-  const edgeColor = isConverting ? '#786EC4' : colors.orb.waveEdge;
+  const barColor = isConverting
+    ? colors.tokens.dictationConverting
+    : colors.tokens.accent;
 
   return (
     <View
@@ -126,8 +127,8 @@ export function DictationWaveformCard({
         {
           width: cardWidth,
           height: cardHeight,
-          backgroundColor: colors.surface.iconBadge,
-          borderColor: colors.border.subtle,
+          backgroundColor: colors.tokens.dictationWaveBg,
+          borderColor: colors.tokens.cardBorder,
         },
       ]}>
       <View style={[styles.barsRow, { columnGap: barGap }]}>
@@ -135,18 +136,19 @@ export function DictationWaveformCard({
           const distFromCenter =
             Math.abs(index - (DICTATION_BARS.length - 1) / 2) /
             ((DICTATION_BARS.length - 1) / 2);
-          const color = distFromCenter < 0.56 ? centerColor : edgeColor;
+          const barOpacity = distFromCenter < 0.56 ? 1 : 0.72;
 
           return (
-            <DictationBar
-              key={index}
-              index={index}
-              baseHeight={ms(height, 0.45)}
-              width={barWidth}
-              color={color}
-              animated={animated}
-              amplitude={isConverting ? 0.18 : 0.32}
-            />
+            <View key={index} style={{ opacity: barOpacity }}>
+              <DictationBar
+                index={index}
+                baseHeight={ms(height, 0.45)}
+                width={barWidth}
+                color={barColor}
+                animated={animated}
+                amplitude={isConverting ? 0.18 : 0.32}
+              />
+            </View>
           );
         })}
       </View>

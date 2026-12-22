@@ -221,8 +221,8 @@ export function SettingsScreen({
               {
                 marginTop: vs(14),
                 borderRadius: radii.lg,
-                backgroundColor: colors.surface.iconBadge,
-                borderColor: colors.border.subtle,
+                backgroundColor: colors.tokens.userCardBg,
+                borderColor: colors.tokens.cardBorder,
               },
             ]}>
             <View style={styles.profileLeft}>
@@ -231,8 +231,19 @@ export function SettingsScreen({
                   <UserIcon size={20} color={colors.accent.primary} />
                 </View>
               ) : (
-                <View style={styles.userAvatarCircle}>
-                  <Text style={styles.userAvatarInitials}>
+                <View
+                  style={[
+                    styles.userAvatarCircle,
+                    {
+                      backgroundColor: colors.tokens.avatarPurpleBg,
+                      borderColor: colors.tokens.avatarPurpleBorder,
+                    },
+                  ]}>
+                  <Text
+                    style={[
+                      styles.userAvatarInitials,
+                      { color: colors.text.primary },
+                    ]}>
                     {userName.slice(0, 1).toUpperCase()}
                   </Text>
                 </View>
@@ -367,14 +378,11 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#3B1D5A',
     borderWidth: 1,
-    borderColor: 'rgba(180, 169, 250, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   userAvatarInitials: {
-    color: '#F4F8FC',
     fontSize: 16,
     fontWeight: '700',
   },

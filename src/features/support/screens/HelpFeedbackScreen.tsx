@@ -157,7 +157,7 @@ export function HelpFeedbackScreen({
             </Text>
 
             <View style={{ marginTop: vs(20) }}>
-              <SurfaceCard>
+              <SurfaceCard style={{ borderColor: colors.tokens.cardBorderAlt }}>
                 <Text
                   style={[styles.cardEyebrow, { color: colors.text.accent }]}>
                   FEEDBACK
@@ -166,7 +166,7 @@ export function HelpFeedbackScreen({
                   value={feedback}
                   onChangeText={setFeedback}
                   placeholder="Share your feedback..."
-                  placeholderTextColor="#8E9FB4"
+                  placeholderTextColor={colors.text.muted}
                   multiline
                   style={[styles.feedbackInput, { color: colors.text.primary }]}
                   testID="feedback-input"

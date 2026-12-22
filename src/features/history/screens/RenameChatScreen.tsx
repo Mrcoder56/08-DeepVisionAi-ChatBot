@@ -152,7 +152,7 @@ export function RenameChatScreen({
                   value={title}
                   onChangeText={setTitle}
                   placeholder="Enter conversation title"
-                  placeholderTextColor="#8E9FB4"
+                  placeholderTextColor={colors.text.muted}
                   returnKeyType="done"
                   onSubmitEditing={handleSave}
                   style={[styles.titleInput, { color: colors.text.primary }]}

@@ -342,8 +342,8 @@ export function TextChatScreen({
                 style={[
                   styles.modePill,
                   {
-                    backgroundColor: colors.surface.primary,
-                    borderColor: colors.border.subtle,
+                    backgroundColor: colors.tokens.chipBg,
+                    borderColor: colors.tokens.cardBorder,
                   },
                 ]}
                 testID="text-chat-model-pill">
@@ -362,8 +362,8 @@ export function TextChatScreen({
                   style={[
                     styles.modePill,
                     {
-                      backgroundColor: colors.surface.primary,
-                      borderColor: colors.border.subtle,
+                      backgroundColor: colors.tokens.chipBg,
+                      borderColor: colors.tokens.cardBorder,
                     },
                   ]}
                   testID="text-chat-free-chats-pill">
@@ -385,8 +385,8 @@ export function TextChatScreen({
               style={[
                 styles.modePill,
                 {
-                  backgroundColor: colors.surface.primary,
-                  borderColor: colors.border.subtle,
+                  backgroundColor: colors.tokens.chipBg,
+                  borderColor: colors.tokens.cardBorder,
                 },
               ]}
               testID="text-chat-voice-pill">
@@ -444,7 +444,10 @@ export function TextChatScreen({
                       <View
                         style={[
                           styles.codeBlock,
-                          { borderColor: colors.border.subtle },
+                          {
+                            backgroundColor: colors.tokens.codeBlockBg,
+                            borderColor: colors.tokens.cardBorder,
+                          },
                         ]}>
                         <Text
                           style={[
@@ -689,7 +692,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
     borderRadius: 12,
     borderWidth: 1,
-    backgroundColor: 'rgba(8, 19, 32, 0.72)',
     paddingHorizontal: 14,
     paddingVertical: 12,
   },

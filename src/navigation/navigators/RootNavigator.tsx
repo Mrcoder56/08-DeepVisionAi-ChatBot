@@ -46,6 +46,7 @@ import {
   VoiceUnavailableScreen,
 } from '../../features/voice';
 import { ROUTE_NAMES } from '../routes/routeNames';
+import { colors } from '../../theme';
 import {
   INITIAL_CONVERSATIONS,
   type ConversationItem,
@@ -891,7 +892,7 @@ export function RootNavigator(): React.JSX.Element {
         headerShown: false,
         animation: 'fade',
         animationDuration: 260,
-        contentStyle: { backgroundColor: '#040A12' },
+        contentStyle: { backgroundColor: colors.background.gradientBottom },
       }}>
       <Stack.Screen name={ROUTE_NAMES.LAUNCH} component={LaunchRoute} />
       <Stack.Screen name={ROUTE_NAMES.WELCOME} component={WelcomeRoute} />

@@ -29,9 +29,13 @@ export function IconBadge({
   const borderRadius = Math.round(resolvedSize * 0.295);
 
   const backgroundColor =
-    variant === 'danger' ? colors.surface.danger : colors.surface.iconBadge;
+    variant === 'danger'
+      ? colors.tokens.dangerIconTileBg
+      : colors.tokens.iconTileBg;
   const borderColor =
-    variant === 'danger' ? colors.border.danger : colors.border.subtle;
+    variant === 'danger'
+      ? colors.tokens.dangerRowBorder
+      : colors.tokens.cardBorder;
 
   return (
     <View

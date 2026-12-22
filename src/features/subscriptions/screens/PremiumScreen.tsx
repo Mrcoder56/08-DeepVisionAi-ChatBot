@@ -185,7 +185,11 @@ export function PremiumScreen({
 
           {/* Benefits Card */}
           <View style={{ marginTop: vs(16) }}>
-            <SurfaceCard style={{ rowGap: vs(10) }}>
+            <SurfaceCard
+              style={{
+                rowGap: vs(10),
+                borderColor: colors.tokens.cardBorderAlt,
+              }}>
               {PREMIUM_BENEFITS.map(benefit => (
                 <View key={benefit} style={styles.benefitRow}>
                   <CheckIcon size={16} color={colors.accent.primary} />
@@ -208,6 +212,8 @@ export function PremiumScreen({
               title="Yearly  ·  $100 per year"
               subtitle="3-day free trial shown in current offer"
               variant={selectedPlan === 'yearly' ? 'selected' : 'default'}
+              selectedBackgroundColor={colors.tokens.planSelectedBg}
+              selectedBorderColor={colors.tokens.planSelectedBorder}
               rightElement={
                 selectedPlan === 'yearly' ? (
                   <CheckIcon size={18} color={colors.accent.primary} />
@@ -221,6 +227,8 @@ export function PremiumScreen({
               icon={<DiamondIcon size={20} color={colors.accent.primary} />}
               title="Monthly  ·  $19 per month"
               variant={selectedPlan === 'monthly' ? 'selected' : 'default'}
+              selectedBackgroundColor={colors.tokens.planSelectedBg}
+              selectedBorderColor={colors.tokens.planSelectedBorder}
               rightElement={
                 selectedPlan === 'monthly' ? (
                   <CheckIcon size={18} color={colors.accent.primary} />

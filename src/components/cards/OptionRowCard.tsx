@@ -16,6 +16,8 @@ export interface OptionRowCardProps {
   onPress: () => void;
   rightElement?: React.ReactNode;
   variant?: 'default' | 'selected' | 'danger';
+  selectedBackgroundColor?: string;
+  selectedBorderColor?: string;
   testID?: string;
 }
 
@@ -32,6 +34,8 @@ export function OptionRowCard({
   onPress,
   rightElement,
   variant = 'default',
+  selectedBackgroundColor,
+  selectedBorderColor,
   testID,
 }: OptionRowCardProps): React.JSX.Element {
   const { colors, radii } = useTheme();
@@ -44,17 +48,17 @@ export function OptionRowCard({
 
   const backgroundColor =
     variant === 'selected'
-      ? colors.surface.selected
+      ? (selectedBackgroundColor ?? colors.tokens.modelSelectedBg)
       : variant === 'danger'
-        ? colors.surface.danger
-        : colors.surface.primary;
+        ? colors.tokens.dangerRowBg
+        : colors.tokens.cardBg;
 
   const borderColor =
     variant === 'selected'
-      ? colors.border.selected
+      ? (selectedBorderColor ?? colors.tokens.modelSelectedBorder)
       : variant === 'danger'
-        ? colors.border.danger
-        : colors.border.subtle;
+        ? colors.tokens.dangerRowBorder
+        : colors.tokens.cardBorder;
 
   const titleColor =
     variant === 'danger' ? colors.text.danger : colors.text.primary;

@@ -172,6 +172,7 @@ export function FreeMessagesScreen({
               )
             }
             variant="cyan"
+            style={{ backgroundColor: colors.tokens.iconTileBgPremium }}
           />
 
           <Text

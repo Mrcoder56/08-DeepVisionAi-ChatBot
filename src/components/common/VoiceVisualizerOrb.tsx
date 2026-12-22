@@ -38,7 +38,13 @@ const WAVE_BAR_HEIGHTS = [
   21, 13, 16, 11,
 ] as const;
 
-export type VoiceOrbVariant = 'cyan' | 'thinking' | 'muted';
+export type VoiceOrbVariant =
+  | 'default'
+  | 'cyan'
+  | 'listening'
+  | 'thinking'
+  | 'speaking'
+  | 'muted';
 
 export interface VoiceVisualizerOrbProps {
   /** Rendered diameter in dp (scales proportionally from the 272px design baseline). */
@@ -165,54 +171,18 @@ export function VoiceVisualizerOrb({
 
   const palette = useMemo(() => {
     if (variant === 'thinking') {
-      return {
-        ambient: '#4B3A9E',
-        tickMajor: 'rgba(180, 169, 250, 0.48)',
-        tickMinor: 'rgba(180, 169, 250, 0.18)',
-        outerTrack: 'rgba(130, 114, 214, 0.42)',
-        arcStroke: '#C6BDFF',
-        arcGlow: 'rgba(168, 152, 255, 0.28)',
-        arcDot: '#DED8FF',
-        innerCenter: 'rgba(46, 36, 94, 0.68)',
-        innerEdge: 'rgba(22, 18, 52, 0.48)',
-        innerBorder: 'rgba(164, 148, 245, 0.40)',
-        innerDotted: 'rgba(150, 134, 232, 0.40)',
-        waveCenter: '#B9AEFF',
-        waveEdge: '#786EC4',
-      };
+      return colors.orb.thinking;
     }
     if (variant === 'muted') {
-      return {
-        ambient: '#334155',
-        tickMajor: 'rgba(160, 176, 194, 0.42)',
-        tickMinor: 'rgba(160, 176, 194, 0.16)',
-        outerTrack: 'rgba(120, 136, 154, 0.36)',
-        arcStroke: '#C8D3DF',
-        arcGlow: 'rgba(180, 194, 208, 0.20)',
-        arcDot: '#E2E8F0',
-        innerCenter: 'rgba(34, 48, 64, 0.62)',
-        innerEdge: 'rgba(18, 28, 40, 0.46)',
-        innerBorder: 'rgba(148, 163, 184, 0.34)',
-        innerDotted: 'rgba(130, 146, 166, 0.32)',
-        waveCenter: '#94A3B8',
-        waveEdge: '#64748B',
-      };
+      return colors.orb.muted;
     }
-    return {
-      ambient: colors.orb.ambientGlow,
-      tickMajor: colors.orb.tickMajor,
-      tickMinor: colors.orb.tickMinor,
-      outerTrack: colors.orb.outerTrack,
-      arcStroke: colors.orb.arcStroke,
-      arcGlow: colors.orb.arcGlow,
-      arcDot: colors.orb.arcDot,
-      innerCenter: colors.orb.innerFillCenter,
-      innerEdge: colors.orb.innerFillEdge,
-      innerBorder: colors.orb.innerBorder,
-      innerDotted: colors.orb.innerDotted,
-      waveCenter: colors.orb.waveCenter,
-      waveEdge: colors.orb.waveEdge,
-    };
+    if (variant === 'listening') {
+      return colors.orb.listening;
+    }
+    if (variant === 'speaking') {
+      return colors.orb.speaking;
+    }
+    return colors.orb.idle;
   }, [colors.orb, variant]);
 
   const ticks = useMemo(() => {
@@ -230,12 +200,13 @@ export function VoiceVisualizerOrb({
         y1: p1.y,
         x2: p2.x,
         y2: p2.y,
-        stroke: isMajor ? palette.tickMajor : palette.tickMinor,
+        stroke: palette.accent,
+        strokeOpacity: isMajor ? 0.48 : 0.2,
         strokeWidth: isCardinal ? 1.5 : isMajor ? 1.25 : 0.95,
       });
     }
     return list;
-  }, [palette.tickMajor, palette.tickMinor]);
+  }, [palette.accent]);
 
   // Exact opposed 180-degree orbital arcs matching Page 1 (9:25->12:30 and 3:25->6:30)
   const topArcPath = useMemo(
@@ -311,7 +282,6 @@ export function VoiceVisualizerOrb({
   const barGap = Math.max(2.2, 2.9 * scale);
 
   const ambientGlowId = `orbAmbient_${uid}`;
-  const innerDiscGradId = `orbInner_${uid}`;
 
   return (
     <View style={[styles.container, { width: size, height: size }]}>
@@ -320,13 +290,21 @@ export function VoiceVisualizerOrb({
         <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}>
           <Defs>
             <RadialGradient id={ambientGlowId} cx="50%" cy="50%" r="50%">
-              <Stop offset="0%" stopColor={palette.ambient} stopOpacity={0.34} />
               <Stop
-                offset="65%"
-                stopColor={palette.ambient}
-                stopOpacity={0.14}
+                offset="0%"
+                stopColor={palette.gradientCenter}
+                stopOpacity={0.46}
               />
-              <Stop offset="100%" stopColor={palette.ambient} stopOpacity={0} />
+              <Stop
+                offset="45%"
+                stopColor={palette.gradientEdge}
+                stopOpacity={0.72}
+              />
+              <Stop
+                offset="100%"
+                stopColor={palette.gradientEdge}
+                stopOpacity={0}
+              />
             </RadialGradient>
           </Defs>
           <Circle
@@ -344,13 +322,6 @@ export function VoiceVisualizerOrb({
         width={size}
         height={size}
         viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}>
-        <Defs>
-          <RadialGradient id={innerDiscGradId} cx="50%" cy="46%" r="54%">
-            <Stop offset="0%" stopColor={palette.innerCenter} />
-            <Stop offset="100%" stopColor={palette.innerEdge} />
-          </RadialGradient>
-        </Defs>
-
         {ticks.map(t => (
           <Line
             key={t.key}
@@ -359,75 +330,82 @@ export function VoiceVisualizerOrb({
             x2={t.x2}
             y2={t.y2}
             stroke={t.stroke}
+            strokeOpacity={t.strokeOpacity}
             strokeWidth={t.strokeWidth}
             strokeLinecap="round"
           />
         ))}
 
-        {/* Thin outer orbit track */}
+        {/* Thin outer orbit track (72% opacity) */}
         <Circle
           cx={CENTER}
           cy={CENTER}
           r={ORBIT_R}
           fill="none"
-          stroke={palette.outerTrack}
+          stroke={palette.ring}
+          strokeOpacity={0.72}
           strokeWidth={1.1}
         />
 
-        {/* Inner translucent disc + border */}
+        {/* Inner translucent disc (edge at 65% opacity, accent border at 36% opacity) */}
         <Circle
           cx={CENTER}
           cy={CENTER}
           r={INNER_DISC_R}
-          fill={`url(#${innerDiscGradId})`}
-          stroke={palette.innerBorder}
+          fill={palette.gradientEdge}
+          fillOpacity={0.65}
+          stroke={palette.accent}
+          strokeOpacity={0.36}
           strokeWidth={1.1}
         />
 
-        {/* Inner dotted circle */}
+        {/* Inner dotted circle (ring at 55% opacity) */}
         <Circle
           cx={CENTER}
           cy={CENTER}
           r={DOTTED_R}
           fill="none"
-          stroke={palette.innerDotted}
+          stroke={palette.ring}
+          strokeOpacity={0.55}
           strokeWidth={1.25}
           strokeDasharray="1.5 6.4"
           strokeLinecap="round"
         />
       </Svg>
 
-      {/* Smoothly rotating opposed cyan orbital arcs + glowing dots */}
+      {/* Smoothly rotating opposed orbital arcs + glowing dots */}
       <Animated.View style={[StyleSheet.absoluteFill, orbitalAnimatedStyle]}>
         <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}>
           {/* Soft glow underneath arcs */}
           <Path
             d={topArcPath}
             fill="none"
-            stroke={palette.arcGlow}
+            stroke={palette.accent}
+            strokeOpacity={0.26}
             strokeWidth={6.5}
             strokeLinecap="round"
           />
           <Path
             d={bottomArcPath}
             fill="none"
-            stroke={palette.arcGlow}
+            stroke={palette.accent}
+            strokeOpacity={0.26}
             strokeWidth={6.5}
             strokeLinecap="round"
           />
 
-          {/* Crisp bright cyan arcs */}
+          {/* Crisp bright arcs (100% accent) */}
           <Path
             d={topArcPath}
             fill="none"
-            stroke={palette.arcStroke}
+            stroke={palette.accent}
             strokeWidth={2.5}
             strokeLinecap="round"
           />
           <Path
             d={bottomArcPath}
             fill="none"
-            stroke={palette.arcStroke}
+            stroke={palette.accent}
             strokeWidth={2.5}
             strokeLinecap="round"
           />
@@ -437,26 +415,28 @@ export function VoiceVisualizerOrb({
             cx={topArcDot.x}
             cy={topArcDot.y}
             r={6.8}
-            fill={palette.arcGlow}
+            fill={palette.accent}
+            fillOpacity={0.26}
           />
           <Circle
             cx={topArcDot.x}
             cy={topArcDot.y}
             r={3.5}
-            fill={palette.arcDot}
+            fill={palette.accent}
           />
 
           <Circle
             cx={bottomArcDot.x}
             cy={bottomArcDot.y}
             r={6.8}
-            fill={palette.arcGlow}
+            fill={palette.accent}
+            fillOpacity={0.26}
           />
           <Circle
             cx={bottomArcDot.x}
             cy={bottomArcDot.y}
             r={3.5}
-            fill={palette.arcDot}
+            fill={palette.accent}
           />
         </Svg>
       </Animated.View>
@@ -469,19 +449,19 @@ export function VoiceVisualizerOrb({
           const distFromCenter =
             Math.abs(index - (WAVE_BAR_HEIGHTS.length - 1) / 2) /
             ((WAVE_BAR_HEIGHTS.length - 1) / 2);
-          const barColor =
-            distFromCenter < 0.52 ? palette.waveCenter : palette.waveEdge;
+          const barOpacity = distFromCenter < 0.52 ? 1 : 0.72;
 
           return (
-            <AnimatedWaveBar
-              key={index}
-              index={index}
-              baseHeight={Math.max(6, barHeight * scale)}
-              width={barWidth}
-              color={barColor}
-              animated={animated}
-              amplitude={waveAmplitude}
-            />
+            <View key={index} style={{ opacity: barOpacity }}>
+              <AnimatedWaveBar
+                index={index}
+                baseHeight={Math.max(6, barHeight * scale)}
+                width={barWidth}
+                color={palette.accent}
+                animated={animated}
+                amplitude={waveAmplitude}
+              />
+            </View>
           );
         })}
       </View>

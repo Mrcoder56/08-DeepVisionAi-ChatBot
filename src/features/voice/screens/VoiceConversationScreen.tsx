@@ -185,7 +185,13 @@ export function VoiceConversationScreen({
         ? 'voice-unmute-primary-btn'
         : 'voice-done-speaking-btn';
 
-  const orbVariant = isThinking ? 'thinking' : isMuted ? 'muted' : 'cyan';
+  const orbVariant = isThinking
+    ? 'thinking'
+    : isMuted
+      ? 'muted'
+      : isSpeaking
+        ? 'speaking'
+        : 'listening';
 
   return (
     <ScreenBackground
@@ -194,7 +200,7 @@ export function VoiceConversationScreen({
         isThinking
           ? colors.accent.thinkingGlow
           : isMuted
-            ? '#334155'
+            ? colors.orb.mutedAmbient
             : undefined
       }
       glowOpacity={isThinking ? 0.24 : isMuted ? 0.16 : 0.22}>

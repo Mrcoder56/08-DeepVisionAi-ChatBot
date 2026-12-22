@@ -58,32 +58,34 @@ export function AppButton({
   const variantContainerStyle: ViewStyle =
     variant === 'primary'
       ? {
-          backgroundColor: '#8AEBFF',
+          backgroundColor: colors.tokens.primaryBg,
           borderWidth: 0,
         }
       : variant === 'danger'
         ? {
-            backgroundColor: colors.surface.danger,
+            backgroundColor: colors.tokens.dangerButtonBg,
             borderWidth: 1,
-            borderColor: colors.border.danger,
+            borderColor: colors.tokens.dangerRowBorder,
           }
         : variant === 'light'
           ? {
-              backgroundColor: '#FFFFFF',
+              backgroundColor: colors.tokens.googleBg,
               borderWidth: 0,
             }
           : {
-              backgroundColor: 'rgba(13, 28, 45, 0.56)',
+              backgroundColor: colors.tokens.secondaryBg,
               borderWidth: 1,
-              borderColor: colors.border.default,
+              borderColor: colors.tokens.secondaryBorder,
             };
 
   const variantLabelColor =
-    variant === 'primary' || variant === 'light'
-      ? colors.text.inverse
-      : variant === 'danger'
-        ? colors.text.danger
-        : colors.text.primary;
+    variant === 'primary'
+      ? colors.tokens.primaryText
+      : variant === 'light'
+        ? colors.tokens.googleText
+        : variant === 'danger'
+          ? colors.tokens.dangerText
+          : colors.tokens.secondaryText;
 
   return (
     <AnimatedPressable

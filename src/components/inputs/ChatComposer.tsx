@@ -86,7 +86,7 @@ export function ChatComposer({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#8E9FB4"
+        placeholderTextColor={colors.text.muted}
         multiline
         style={[styles.input, { color: colors.text.primary }]}
         testID="chat-composer-input"
@@ -120,10 +120,10 @@ export function ChatComposer({
               {
                 backgroundColor: searchActive
                   ? colors.surface.selected
-                  : colors.surface.iconBadge,
+                  : colors.tokens.chipBg,
                 borderColor: searchActive
                   ? colors.border.selected
-                  : colors.border.subtle,
+                  : colors.tokens.cardBorder,
               },
             ]}
             testID="composer-search-btn">
@@ -156,7 +156,10 @@ export function ChatComposer({
             accessibilityLabel="Send message"
             hitSlop={dimensions.hitSlop}
             onPress={onSend}
-            style={styles.sendButton}
+            style={[
+              styles.sendButton,
+              { backgroundColor: colors.accent.primary },
+            ]}
             testID="composer-send-btn">
             <ArrowUpIcon size={18} color={colors.text.inverse} />
           </Pressable>
@@ -243,7 +246,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 38,
     borderRadius: 12,
-    backgroundColor: '#8AEBFF',
     alignItems: 'center',
     justifyContent: 'center',
   },

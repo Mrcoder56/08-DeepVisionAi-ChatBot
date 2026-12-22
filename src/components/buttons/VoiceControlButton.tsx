@@ -66,11 +66,11 @@ export function VoiceControlButton({
             height: circleSize,
             borderRadius: circleSize / 2,
             backgroundColor: isDanger
-              ? colors.surface.danger
-              : colors.surface.iconButton,
+              ? colors.tokens.endCallBg
+              : colors.tokens.voiceControlBg,
             borderColor: isDanger
-              ? colors.border.danger
-              : colors.border.subtle,
+              ? colors.tokens.dangerRowBorder
+              : colors.tokens.cardBorder,
           },
           animatedStyle,
         ]}>

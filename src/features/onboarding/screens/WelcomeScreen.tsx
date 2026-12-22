@@ -113,7 +113,9 @@ export function WelcomeScreen({
 
           <View style={[styles.featureRow, { marginTop: vs(20) }]}>
             <WaveformIcon size={ms(20, 0.4)} color={colors.accent.primary} />
-            <Text style={styles.featureText}>Voice & text, in one place</Text>
+            <Text style={[styles.featureText, { color: colors.text.secondary }]}>
+              Voice & text, in one place
+            </Text>
           </View>
         </View>
 
@@ -165,7 +167,6 @@ const styles = StyleSheet.create({
     columnGap: 10,
   },
   featureText: {
-    color: '#B8C7D9',
     fontSize: 13.5,
     lineHeight: 18,
     fontWeight: '500',
