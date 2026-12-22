@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -255,6 +256,8 @@ export function TextChatScreen({
       return;
     }
 
+    Keyboard.dismiss();
+
     const userText = trimmed || `Attached ${attachment?.name}`;
     const userMessage: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -406,6 +409,7 @@ export function TextChatScreen({
               hasMessages ? styles.messagesContent : styles.scrollContent
             }
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}>
             {hasMessages ? (
               <View style={[styles.messagesList, { rowGap: vs(14) }]}>

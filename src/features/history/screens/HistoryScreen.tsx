@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
+  Keyboard,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -242,6 +243,9 @@ export function HistoryScreen({
                   onChangeText={setQuery}
                   placeholder="Search chats"
                   placeholderTextColor={colors.text.muted}
+                  returnKeyType="search"
+                  submitBehavior="blurAndSubmit"
+                  onSubmitEditing={() => Keyboard.dismiss()}
                   style={[styles.searchInput, { color: colors.text.primary }]}
                   testID="history-search-input"
                 />

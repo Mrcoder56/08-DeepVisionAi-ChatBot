@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -57,6 +58,7 @@ export function RenameChatScreen({
   const trimmedTitle = title.trim();
 
   const handleBack = () => {
+    Keyboard.dismiss();
     if (onBack) {
       onBack();
     }
@@ -66,6 +68,7 @@ export function RenameChatScreen({
     if (!trimmedTitle) {
       return;
     }
+    Keyboard.dismiss();
     if (onSaveTitle) {
       onSaveTitle(trimmedTitle);
       return;
@@ -154,6 +157,7 @@ export function RenameChatScreen({
                   placeholder="Enter conversation title"
                   placeholderTextColor={colors.text.muted}
                   returnKeyType="done"
+                  submitBehavior="blurAndSubmit"
                   onSubmitEditing={handleSave}
                   style={[styles.titleInput, { color: colors.text.primary }]}
                   testID="rename-chat-input"

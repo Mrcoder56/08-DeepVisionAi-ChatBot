@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
+  Keyboard,
   Pressable,
   StyleSheet,
   Text,
@@ -50,6 +51,13 @@ export function ChatComposer({
   placeholder = 'Ask anything',
 }: ChatComposerProps): React.JSX.Element {
   const { colors, dimensions } = useTheme();
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+
+  const handleSendPress = () => {
+    inputRef.current?.blur();
+    Keyboard.dismiss();
+    onSend();
+  };
 
   return (
     <View
@@ -83,11 +91,15 @@ export function ChatComposer({
       ) : null}
 
       <TextInput
+        ref={inputRef}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={colors.text.muted}
         multiline
+        returnKeyType="send"
+        submitBehavior="blurAndSubmit"
+        onSubmitEditing={handleSendPress}
         style={[styles.input, { color: colors.text.primary }]}
         testID="chat-composer-input"
       />
@@ -155,7 +167,7 @@ export function ChatComposer({
             accessibilityRole="button"
             accessibilityLabel="Send message"
             hitSlop={dimensions.hitSlop}
-            onPress={onSend}
+            onPress={handleSendPress}
             style={[
               styles.sendButton,
               { backgroundColor: colors.accent.primary },

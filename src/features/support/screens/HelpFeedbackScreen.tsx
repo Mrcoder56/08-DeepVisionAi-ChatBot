@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -61,12 +62,14 @@ export function HelpFeedbackScreen({
   const trimmed = feedback.trim();
 
   const handleBack = () => {
+    Keyboard.dismiss();
     if (onBack) {
       onBack();
     }
   };
 
   const handleReportProblem = () => {
+    Keyboard.dismiss();
     if (onReportProblem) {
       onReportProblem();
       return;
@@ -78,6 +81,7 @@ export function HelpFeedbackScreen({
     if (!trimmed) {
       return;
     }
+    Keyboard.dismiss();
     if (onSendFeedback) {
       onSendFeedback(trimmed);
       return;
@@ -168,6 +172,9 @@ export function HelpFeedbackScreen({
                   placeholder="Share your feedback..."
                   placeholderTextColor={colors.text.muted}
                   multiline
+                  returnKeyType="done"
+                  submitBehavior="blurAndSubmit"
+                  onSubmitEditing={() => Keyboard.dismiss()}
                   style={[styles.feedbackInput, { color: colors.text.primary }]}
                   testID="feedback-input"
                 />
