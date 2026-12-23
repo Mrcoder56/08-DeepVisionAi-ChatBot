@@ -48,6 +48,10 @@ import {
 import { ROUTE_NAMES } from '../routes/routeNames';
 import { colors } from '../../theme';
 import {
+  checkMicrophonePermission,
+  requestMicrophonePermission,
+} from '../../utils';
+import {
   INITIAL_CONVERSATIONS,
   type ConversationItem,
 } from '../../services/mock';
@@ -57,6 +61,14 @@ import type {
 } from '../types/navigationTypes';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+async function ensureMicrophonePermission(): Promise<boolean> {
+  const alreadyGranted = await checkMicrophonePermission();
+  if (alreadyGranted) {
+    return true;
+  }
+  return requestMicrophonePermission();
+}
 
 function LaunchRoute({
   navigation,
@@ -123,11 +135,7 @@ function MicrophoneAccessRoute({
     navigation.goBack();
   }, [navigation]);
 
-  const handleNotNow = useCallback(() => {
-    navigation.replace(ROUTE_NAMES.VOICE_UNAVAILABLE);
-  }, [navigation]);
-
-  const handleAllowMicrophone = useCallback(() => {
+  const handleContinue = useCallback(() => {
     navigation.replace(ROUTE_NAMES.VOICE_CONVERSATION);
   }, [navigation]);
 
@@ -138,8 +146,8 @@ function MicrophoneAccessRoute({
   return (
     <MicrophoneAccessScreen
       onBack={handleBack}
-      onNotNow={handleNotNow}
-      onAllowMicrophone={handleAllowMicrophone}
+      onNotNow={handleBack}
+      onAllowMicrophone={handleContinue}
       onOpenMenu={handleOpenMenu}
     />
   );
@@ -251,7 +259,7 @@ function TextChatRoute({
   }, [navigation]);
 
   const handleSwitchToVoice = useCallback(() => {
-    navigation.navigate(ROUTE_NAMES.VOICE_CONVERSATION);
+    navigation.navigate(ROUTE_NAMES.MICROPHONE_ACCESS);
   }, [navigation]);
 
   const handleOpenAttachments = useCallback(() => {
@@ -264,8 +272,11 @@ function TextChatRoute({
     });
   }, [activeModel, navigation]);
 
-  const handleOpenDictation = useCallback(() => {
-    navigation.navigate(ROUTE_NAMES.VOICE_DICTATION);
+  const handleOpenDictation = useCallback(async () => {
+    const granted = await ensureMicrophonePermission();
+    if (granted) {
+      navigation.navigate(ROUTE_NAMES.VOICE_DICTATION);
+    }
   }, [navigation]);
 
   const handleShareResponse = useCallback(

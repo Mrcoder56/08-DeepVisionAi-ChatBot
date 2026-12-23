@@ -50,6 +50,11 @@ export {
   type IconBadgeVariant,
 } from './IconBadge';
 export {
+  ClaudeLogoIcon,
+  OpenAILogoIcon,
+  type ProviderIconProps,
+} from './ProviderIcons';
+export {
   ScreenBackground,
   type ScreenBackgroundProps,
 } from './ScreenBackground';

@@ -14,8 +14,10 @@ import {
 import { VoiceDictationScreen } from '../src/features/chat';
 import { HomeScreen } from '../src/features/home';
 import { VoiceConversationScreen } from '../src/features/voice';
+import { audioRecorderService } from '../src/services/audio';
 import { ThemeProvider } from '../src/theme';
 import type { VoiceAssistantState } from '../src/types';
+import { resetMicrophonePermissionForTests } from '../src/utils';
 import {
   scaleHorizontal,
   scaleModerate,
@@ -33,6 +35,8 @@ function wrapWithProviders(node: React.ReactElement): React.ReactElement {
 describe('Phase 4 — Animation and Polish', () => {
   beforeEach(() => {
     jest.useFakeTimers();
+    resetMicrophonePermissionForTests();
+    audioRecorderService.resetForTests();
   });
 
   afterEach(() => {
@@ -180,12 +184,19 @@ describe('Phase 4 — Animation and Polish', () => {
       );
     });
 
-    // Listening -> Thinking
-    await ReactTestRenderer.act(() => {
-      tree?.root
+    // Start Recording -> Listening -> Thinking
+    await ReactTestRenderer.act(async () => {
+      await tree?.root
+        .findByProps({ testID: 'voice-start-recording-btn' })
+        .props.onPress();
+    });
+
+    await ReactTestRenderer.act(async () => {
+      await tree?.root
         .findAllByProps({ testID: 'voice-done-speaking-btn' })[0]
         .props.onPress();
     });
+    expect(audioRecorderService.isRecording()).toBe(false);
     expect(
       tree?.root.findAll(
         node => node.children && node.children.includes('Thinking...'),
@@ -203,8 +214,8 @@ describe('Phase 4 — Animation and Polish', () => {
     ).toBeGreaterThan(0);
 
     // Speaking -> Muted -> Unmuted
-    await ReactTestRenderer.act(() => {
-      tree?.root.findByProps({ testID: 'voice-mute-btn' }).props.onPress();
+    await ReactTestRenderer.act(async () => {
+      await tree?.root.findByProps({ testID: 'voice-mute-btn' }).props.onPress();
     });
     expect(
       tree?.root.findAll(
@@ -212,8 +223,8 @@ describe('Phase 4 — Animation and Polish', () => {
       ).length,
     ).toBeGreaterThan(0);
 
-    await ReactTestRenderer.act(() => {
-      tree?.root.findByProps({ testID: 'voice-mute-btn' }).props.onPress();
+    await ReactTestRenderer.act(async () => {
+      await tree?.root.findByProps({ testID: 'voice-mute-btn' }).props.onPress();
     });
     expect(
       tree?.root.findAll(

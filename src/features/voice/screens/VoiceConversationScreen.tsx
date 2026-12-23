@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -23,6 +23,7 @@ import {
 } from '../../../components/common';
 import { ANIMATION_DURATION } from '../../../constants';
 import { useResponsive } from '../../../hooks';
+import { audioRecorderService } from '../../../services/audio';
 import { useTheme } from '../../../theme';
 
 export type ActiveVoiceMode = 'listening' | 'thinking' | 'speaking' | 'muted';
@@ -38,7 +39,7 @@ export interface VoiceConversationScreenProps {
 }
 
 export function VoiceConversationScreen({
-  initialMode = 'listening',
+  initialMode,
   thinkingDurationMs = 1800,
   onBack,
   onClose,
@@ -47,9 +48,14 @@ export function VoiceConversationScreen({
 }: VoiceConversationScreenProps): React.JSX.Element {
   const { colors, typography } = useTheme();
   const { insets, ms, vs } = useResponsive();
-  const [voiceMode, setVoiceMode] = useState<ActiveVoiceMode>(initialMode);
+  const [hasStartedRecording, setHasStartedRecording] = useState(
+    initialMode !== undefined,
+  );
+  const [voiceMode, setVoiceMode] = useState<ActiveVoiceMode>(
+    initialMode ?? 'listening',
+  );
   const previousActiveModeRef = useRef<Exclude<ActiveVoiceMode, 'muted'>>(
-    initialMode === 'muted' ? 'listening' : initialMode,
+    initialMode === 'muted' || !initialMode ? 'listening' : initialMode,
   );
 
   const contentOpacity = useSharedValue(0);
@@ -71,6 +77,14 @@ export function VoiceConversationScreen({
     return () => clearTimeout(timer);
   }, [thinkingDurationMs, voiceMode]);
 
+  useEffect(() => {
+    return () => {
+      if (audioRecorderService.isRecording()) {
+        audioRecorderService.stopRecording().catch(() => {});
+      }
+    };
+  }, []);
+
   const contentAnimatedStyle = useAnimatedStyle(() => ({
     opacity: contentOpacity.value,
   }));
@@ -81,13 +95,21 @@ export function VoiceConversationScreen({
   const isSpeaking = voiceMode === 'speaking';
   const isMuted = voiceMode === 'muted';
 
-  const handleBack = () => {
+  const stopActiveRecording = async () => {
+    if (audioRecorderService.isRecording()) {
+      await audioRecorderService.stopRecording();
+    }
+  };
+
+  const handleBack = async () => {
+    await stopActiveRecording();
     if (onBack) {
       onBack();
     }
   };
 
-  const handleClose = () => {
+  const handleClose = async () => {
+    await stopActiveRecording();
     if (onClose) {
       onClose();
       return;
@@ -97,33 +119,68 @@ export function VoiceConversationScreen({
     }
   };
 
-  const handleUnmute = () => {
-    setVoiceMode(previousActiveModeRef.current);
+  const beginRecordingSession = async (): Promise<boolean> => {
+    try {
+      await audioRecorderService.startRecording();
+    } catch {
+      // Allow UI recording state to start even if native mic is not linked/permitted yet.
+    }
+    return true;
   };
 
-  const handlePrimaryAction = () => {
+  const handleUnmute = async () => {
+    const targetMode = previousActiveModeRef.current;
+    if (targetMode === 'listening') {
+      const started = await beginRecordingSession();
+      if (!started) {
+        return;
+      }
+    }
+    setVoiceMode(targetMode);
+  };
+
+  const handleStartRecording = async () => {
+    const started = await beginRecordingSession();
+    if (!started) {
+      return;
+    }
+    setHasStartedRecording(true);
+    setVoiceMode('listening');
+  };
+
+  const handlePrimaryAction = async () => {
+    if (!hasStartedRecording) {
+      await handleStartRecording();
+      return;
+    }
     if (voiceMode === 'listening') {
+      await stopActiveRecording();
       setVoiceMode('thinking');
       return;
     }
     if (voiceMode === 'muted') {
-      handleUnmute();
+      await handleUnmute();
       return;
     }
-    setVoiceMode('listening');
+    const started = await beginRecordingSession();
+    if (started) {
+      setVoiceMode('listening');
+    }
   };
 
-  const handleToggleMute = () => {
+  const handleToggleMute = async () => {
     if (isMuted) {
-      handleUnmute();
+      await handleUnmute();
       return;
     }
+    await stopActiveRecording();
     previousActiveModeRef.current =
       voiceMode === 'thinking' ? 'listening' : voiceMode;
     setVoiceMode('muted');
   };
 
-  const handleSwitchToText = () => {
+  const handleSwitchToText = async () => {
+    await stopActiveRecording();
     if (onSwitchToText) {
       onSwitchToText();
       return;
@@ -131,7 +188,8 @@ export function VoiceConversationScreen({
     Alert.alert('Deep Vision AI', 'Text chat will connect in the next step.');
   };
 
-  const handleEndSession = () => {
+  const handleEndSession = async () => {
+    await stopActiveRecording();
     if (onEndSession) {
       onEndSession();
       return;
@@ -145,29 +203,35 @@ export function VoiceConversationScreen({
     }
   };
 
-  const eyebrowText = isThinking
-    ? 'WORKING ON IT'
-    : isSpeaking
-      ? 'AI IS SPEAKING'
-      : isMuted
-        ? 'MICROPHONE MUTED'
-        : 'MICROPHONE ON';
+  const eyebrowText = !hasStartedRecording
+    ? 'MICROPHONE READY'
+    : isThinking
+      ? 'WORKING ON IT'
+      : isSpeaking
+        ? 'AI IS SPEAKING'
+        : isMuted
+          ? 'MICROPHONE MUTED'
+          : 'RECORDING';
 
-  const headlineText = isThinking
-    ? 'Thinking...'
-    : isSpeaking
-      ? 'Saturday in Alfama'
-      : isMuted
-        ? 'You’re on mute'
-        : 'Listening...';
+  const headlineText = !hasStartedRecording
+    ? 'Ready to record'
+    : isThinking
+      ? 'Thinking...'
+      : isSpeaking
+        ? 'Saturday in Alfama'
+        : isMuted
+          ? 'You’re on mute'
+          : 'Listening...';
 
-  const subtitleText = isThinking
-    ? 'Putting together a weekend you can take at your own pace.'
-    : isSpeaking
-      ? 'Start with a slow walk through the old town, then find a café with a view.'
-      : isMuted
-        ? 'Unmute to keep talking, or switch to text to continue.'
-        : 'Go ahead. I’m listening.';
+  const subtitleText = !hasStartedRecording
+    ? 'Tap Start Recording to begin speaking.'
+    : isThinking
+      ? 'Putting together a weekend you can take at your own pace.'
+      : isSpeaking
+        ? 'Start with a slow walk through the old town, then find a café with a view.'
+        : isMuted
+          ? 'Unmute to keep talking, or switch to text to continue.'
+          : 'Go ahead. I’m listening.';
 
   const primaryLabel = isThinking
     ? 'Back to listening'
@@ -175,7 +239,7 @@ export function VoiceConversationScreen({
       ? 'Interrupt and speak'
       : isMuted
         ? 'Unmute microphone'
-        : 'Done speaking';
+        : 'Stop recording';
 
   const primaryTestID = isThinking
     ? 'voice-back-to-listening-btn'
@@ -260,9 +324,11 @@ export function VoiceConversationScreen({
           <View style={{ marginTop: vs(24) }}>
             <VoiceVisualizerOrb
               size={orbSize}
-              variant={orbVariant}
+              variant={hasStartedRecording ? orbVariant : 'default'}
               animated={!isMuted}
-              activityLevel={isMuted ? 'muted' : 'active'}
+              activityLevel={
+                isMuted ? 'muted' : hasStartedRecording ? 'active' : 'subtle'
+              }
             />
           </View>
 
@@ -298,12 +364,34 @@ export function VoiceConversationScreen({
 
         {/* Bottom Action & Circular Controls */}
         <View style={styles.footer}>
-          <AppButton
-            label={primaryLabel}
-            variant={isThinking ? 'secondary' : 'primary'}
-            onPress={handlePrimaryAction}
-            testID={primaryTestID}
-          />
+          {!hasStartedRecording ? (
+            <View style={styles.startRecordingRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Start Recording"
+                onPress={handleStartRecording}
+                style={[
+                  styles.startRecordingBtn,
+                  { backgroundColor: colors.tokens.primaryBg },
+                ]}
+                testID="voice-start-recording-btn">
+                <Text
+                  style={[
+                    styles.startRecordingText,
+                    { color: colors.tokens.primaryText },
+                  ]}>
+                  Start Recording
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
+            <AppButton
+              label={primaryLabel}
+              variant={isThinking ? 'secondary' : 'primary'}
+              onPress={handlePrimaryAction}
+              testID={primaryTestID}
+            />
+          )}
 
           <View style={[styles.controlsRow, { marginTop: vs(20) }]}>
             <VoiceControlButton
@@ -388,6 +476,21 @@ const styles = StyleSheet.create({
   },
   footer: {
     width: '100%',
+  },
+  startRecordingRow: {
+    alignItems: 'center',
+  },
+  startRecordingBtn: {
+    paddingHorizontal: 22,
+    paddingVertical: 10,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  startRecordingText: {
+    fontSize: 14,
+    lineHeight: 18,
+    fontWeight: '600',
   },
   controlsRow: {
     flexDirection: 'row',

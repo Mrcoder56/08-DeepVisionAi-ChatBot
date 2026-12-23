@@ -5,7 +5,9 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../src/App';
+import { audioRecorderService } from '../src/services/audio';
 import { mockConversationRepository } from '../src/services/mock';
+import { resetMicrophonePermissionForTests } from '../src/utils';
 
 async function renderAppAndAdvanceLaunch(): Promise<ReactTestRenderer.ReactTestRenderer> {
   let tree: ReactTestRenderer.ReactTestRenderer | undefined;
@@ -79,13 +81,15 @@ describe('Flow 1 — Core screen navigation', () => {
 describe('Flow 2 — Voice and text mode transitions', () => {
   beforeEach(() => {
     jest.useFakeTimers();
+    resetMicrophonePermissionForTests();
+    audioRecorderService.resetForTests();
   });
 
   afterEach(() => {
     jest.useRealTimers();
   });
 
-  test('Home -> MicrophoneAccess -> VoiceConversation -> VoiceRecap -> Continue in text', async () => {
+  test('Home -> Allow microphone -> Voice Recording screen (Start Recording -> Stop Recording -> VoiceRecap)', async () => {
     const tree = await renderAppAndAdvanceLaunch();
 
     await ReactTestRenderer.act(() => {
@@ -94,24 +98,52 @@ describe('Flow 2 — Voice and text mode transitions', () => {
         .props.onPress();
     });
 
+    // Screen 1: Open Microphone Permission Screen
     await ReactTestRenderer.act(() => {
       tree.root
         .findByProps({ testID: 'home-start-voice-btn' })
         .props.onPress();
     });
 
-    await ReactTestRenderer.act(() => {
-      tree.root
+    expect(
+      tree.root.findByProps({ testID: 'mic-access-allow-btn' }),
+    ).toBeTruthy();
+
+    // Tap Allow microphone -> goes straight to Start Recording screen (NOT auto-recording)
+    await ReactTestRenderer.act(async () => {
+      await tree.root
         .findByProps({ testID: 'mic-access-allow-btn' })
         .props.onPress();
     });
 
     expect(
-      tree.root.findByProps({ testID: 'voice-end-btn' }),
+      tree.root.findByProps({ testID: 'voice-start-recording-btn' }),
     ).toBeTruthy();
+    expect(audioRecorderService.isRecording()).toBe(false);
 
-    await ReactTestRenderer.act(() => {
-      tree.root.findByProps({ testID: 'voice-end-btn' }).props.onPress();
+    // Tap Start Recording -> real recorder starts and UI enters active recording state
+    await ReactTestRenderer.act(async () => {
+      await tree.root
+        .findByProps({ testID: 'voice-start-recording-btn' })
+        .props.onPress();
+    });
+
+    expect(audioRecorderService.isRecording()).toBe(true);
+    expect(
+      tree.root.findAllByProps({ testID: 'voice-done-speaking-btn' }).length,
+    ).toBeGreaterThan(0);
+
+    // Tap Stop recording -> real recorder stops cleanly
+    await ReactTestRenderer.act(async () => {
+      await tree.root
+        .findAllByProps({ testID: 'voice-done-speaking-btn' })[0]
+        .props.onPress();
+    });
+
+    expect(audioRecorderService.isRecording()).toBe(false);
+
+    await ReactTestRenderer.act(async () => {
+      await tree.root.findByProps({ testID: 'voice-end-btn' }).props.onPress();
     });
 
     expect(
@@ -138,47 +170,7 @@ describe('Flow 2 — Voice and text mode transitions', () => {
     });
   });
 
-  test('Home -> MicrophoneAccess -> Not now -> VoiceUnavailable -> Continue in text', async () => {
-    const tree = await renderAppAndAdvanceLaunch();
-
-    await ReactTestRenderer.act(() => {
-      tree.root
-        .findByProps({ testID: 'welcome-get-started-btn' })
-        .props.onPress();
-    });
-
-    await ReactTestRenderer.act(() => {
-      tree.root
-        .findByProps({ testID: 'home-start-voice-btn' })
-        .props.onPress();
-    });
-
-    await ReactTestRenderer.act(() => {
-      tree.root
-        .findByProps({ testID: 'mic-access-not-now-btn' })
-        .props.onPress();
-    });
-
-    expect(
-      tree.root.findByProps({ testID: 'voice-unavail-text-btn' }),
-    ).toBeTruthy();
-
-    await ReactTestRenderer.act(() => {
-      tree.root
-        .findByProps({ testID: 'voice-unavail-text-btn' })
-        .props.onPress();
-    });
-
-    expect(
-      tree.root.findByProps({ testID: 'text-chat-voice-pill' }),
-    ).toBeTruthy();
-
-    await ReactTestRenderer.act(() => {
-      tree.unmount();
-    });
-  });
-
-  test('Home -> TextChat -> Switch to voice -> VoiceConversation', async () => {
+  test('Home -> TextChat -> Switch to voice -> Allow microphone -> Start Recording screen', async () => {
     const tree = await renderAppAndAdvanceLaunch();
 
     await ReactTestRenderer.act(() => {
@@ -199,9 +191,31 @@ describe('Flow 2 — Voice and text mode transitions', () => {
         .props.onPress();
     });
 
+    await ReactTestRenderer.act(async () => {
+      await tree.root
+        .findByProps({ testID: 'mic-access-allow-btn' })
+        .props.onPress();
+    });
+
     expect(
-      tree.root.findByProps({ testID: 'voice-mute-btn' }),
+      tree.root.findByProps({ testID: 'voice-start-recording-btn' }),
     ).toBeTruthy();
+
+    await ReactTestRenderer.act(async () => {
+      await tree.root
+        .findByProps({ testID: 'voice-start-recording-btn' })
+        .props.onPress();
+    });
+
+    expect(audioRecorderService.isRecording()).toBe(true);
+    expect(
+      tree.root.findAllByProps({ testID: 'voice-done-speaking-btn' }).length,
+    ).toBeGreaterThan(0);
+
+    await ReactTestRenderer.act(async () => {
+      await tree.root.findByProps({ testID: 'voice-end-btn' }).props.onPress();
+    });
+    expect(audioRecorderService.isRecording()).toBe(false);
 
     await ReactTestRenderer.act(() => {
       tree.unmount();

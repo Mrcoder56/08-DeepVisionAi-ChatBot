@@ -244,8 +244,8 @@ export function PremiumScreen({
           <AppButton
             label={
               selectedPlan === 'yearly'
-                ? 'Continue with yearly'
-                : 'Continue with monthly'
+                ? 'Continue — $100/year'
+                : 'Continue — $19/month'
             }
             variant="primary"
             onPress={handleContinue}

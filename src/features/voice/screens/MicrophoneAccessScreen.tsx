@@ -17,6 +17,7 @@ import {
 import { ANIMATION_DURATION } from '../../../constants';
 import { useResponsive } from '../../../hooks';
 import { useTheme } from '../../../theme';
+import { requestMicrophonePermission } from '../../../utils';
 
 export interface MicrophoneAccessScreenProps {
   onBack?: () => void;
@@ -65,14 +66,15 @@ export function MicrophoneAccessScreen({
     }
   };
 
-  const handleAllowMicrophone = () => {
+  const handleAllowMicrophone = async () => {
+    await requestMicrophonePermission();
     if (onAllowMicrophone) {
       onAllowMicrophone();
       return;
     }
     Alert.alert(
       'Deep Vision AI',
-      'Voice listening screen (Screen 5) will connect in the next step.',
+      'Voice conversation screen will open next.',
     );
   };
 

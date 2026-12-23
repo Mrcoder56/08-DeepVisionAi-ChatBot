@@ -11,27 +11,38 @@ import { OptionRowCard } from '../../../components/cards';
 import {
   BackChevronIcon,
   CheckIcon,
+  ClaudeLogoIcon,
   CloseIcon,
   EyeLogo,
+  OpenAILogoIcon,
   ScreenBackground,
-  SparkleIcon,
 } from '../../../components/common';
 import { ANIMATION_DURATION } from '../../../constants';
 import { useResponsive } from '../../../hooks';
 import { useTheme } from '../../../theme';
 
+export type AIModelProvider = 'openai' | 'anthropic';
+
 export interface AIModelOption {
   id: string;
   name: string;
+  provider: AIModelProvider;
   tierLabel: 'Current model' | 'Premium';
 }
 
 export const AI_MODEL_OPTIONS: readonly AIModelOption[] = [
-  { id: 'gpt-4o', name: 'GPT-4o', tierLabel: 'Current model' },
-  { id: 'gpt-4o-mini', name: 'GPT-4o Mini', tierLabel: 'Premium' },
-  { id: 'o3-mini', name: 'o3-mini', tierLabel: 'Premium' },
-  { id: 'claude-3.7', name: 'Claude 3.7', tierLabel: 'Premium' },
+  { id: 'gpt-4o', name: 'GPT-4o', provider: 'openai', tierLabel: 'Current model' },
+  { id: 'gpt-4o-mini', name: 'GPT-4o Mini', provider: 'openai', tierLabel: 'Premium' },
+  { id: 'o3-mini', name: 'o3-mini', provider: 'openai', tierLabel: 'Premium' },
+  { id: 'claude-3.7', name: 'Claude 3.7', provider: 'anthropic', tierLabel: 'Premium' },
 ] as const;
+
+function renderProviderIcon(provider: AIModelProvider): React.JSX.Element {
+  if (provider === 'anthropic') {
+    return <ClaudeLogoIcon size={20} />;
+  }
+  return <OpenAILogoIcon size={20} />;
+}
 
 export interface ModelSelectorScreenProps {
   currentModel?: string;
@@ -175,9 +186,7 @@ export function ModelSelectorScreen({
               return (
                 <OptionRowCard
                   key={model.id}
-                  icon={
-                    <SparkleIcon size={20} color={colors.accent.primary} />
-                  }
+                  icon={renderProviderIcon(model.provider)}
                   title={model.name}
                   subtitle={subtitle}
                   variant={isSelected ? 'selected' : 'default'}
